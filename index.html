@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChemCraft — Алхимия и Химия</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #f8fafc;
+    color: #1e293b;
+  }
+
+  /* Рабочая зона */
+  #workspace {
+    flex: 1;
+    position: relative;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 24px 24px;
+    overflow: hidden;
+  }
+
+  /* Боковая панель с элементами */
+  #sidebar {
+    width: 340px;
+    background: #ffffff;
+    border-left: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -4px 0 15px rgba(0, 0, 0, 0.03);
+    z-index: 100;
+  }
+
+  .sidebar-header {
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .sidebar-header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .counter {
+    font-size: 13px;
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+
+  #search {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  #search:focus {
+    border-color: #3b82f6;
+  }
+
+  #inventory {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 8px;
+  }
+
+  /* Карточка элемента */
+  .element {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: grab;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    transition: transform 0.1s, box-shadow 0.1s, border-color 0.15s;
+  }
+
+  .element:hover {
+    border-color: #94a3b8;
+    background: #f1f5f9;
+  }
+
+  .element:active {
+    cursor: grabbing;
+  }
+
+  .element .formula {
+    font-size: 11px;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-family: monospace;
+  }
+
+  /* Элемент на рабочем поле */
+  .board-item {
+    position: absolute;
+    z-index: 10;
+    padding: 10px 14px;
+    font-size: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .board-item.dragging {
+    z-index: 1000;
+    transform: scale(1.06);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    border-color: #3b82f6;
+  }
+
+  .board-item.highlight {
+    border-color: #22c55e;
+    background: #f0fdf4;
+    transform: scale(1.05);
+  }
+
+  .new-badge {
+    background: #fef08a;
+    color: #854d0e;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  /* Кнопки управления */
+  .controls {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    display: flex;
+    gap: 10px;
+    z-index: 50;
+  }
+
+  button {
+    padding: 8px 14px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  }
+
+  button:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+
+  /* Анимация появления */
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .pop-anim {
+    animation: pop 0.25s ease-out forwards;
+  }
+</style>
+</head>
+<body>
+
+<div id="workspace">
+  <div class="controls">
+    <button onclick="clearBoard()">🧹 Очистить стол</button>
+    <button onclick="resetProgress()">🔄 Сбросить прогресс</button>
+  </div>
+</div>
+
+<div id="sidebar">
+  <div class="sidebar-header">
+    <h1>🧪 ChemCraft <span class="counter" id="counter">0 / 0</span></h1>
+    <input type="text" id="search" placeholder="Поиск веществ..." oninput="renderInventory()">
+  </div>
+  <div id="inventory"></div>
+</div>
+
+<script>
+// База всех веществ (имя, формула, эмодзи)
+const ELEMENTS = {
+  "Водород": { formula: "H", emoji: "🎈" },
+  "Кислород": { formula: "O", emoji: "💨" },
+  "Углерод": { formula: "C", emoji: "🪨" },
+  "Азот": { formula: "N", emoji: "❄️" },
+  "Натрий": { formula: "Na", emoji: "🧂" },
+  "Хлор": { formula: "Cl", emoji: "🧪" },
+  "Железо": { formula: "Fe", emoji: "⛓️" },
+  "Сера": { formula: "S", emoji: "🟡" },
+  "Энергия": { formula: "⚡", emoji: "⚡" },
+
+  // Соединения 1-го уровня
+  "Вода": { formula: "H₂O", emoji: "💧" },
+  "Углекислый газ": { formula: "CO₂", emoji: "🫧" },
+  "Угарный газ": { formula: "CO", emoji: "☠️" },
+  "Метан": { formula: "CH₄", emoji: "🔥" },
+  "Аммиак": { formula: "NH₃", emoji: "🧼" },
+  "Поваренная соль": { formula: "NaCl", emoji: "🧂" },
+  "Ржавчина": { formula: "Fe₂O₃", emoji: "🧱" },
+  "Сернистый газ": { formula: "SO₂", emoji: "🌋" },
+  "Алмаз": { formula: "C (крист.)", emoji: "💎" },
+  "Озон": { formula: "O₃", emoji: "🛡️" },
+  "Соляная кислота": { formula: "HCl", emoji: "⚗️" },
+  "Едкий натр": { formula: "NaOH", emoji: "🧴" },
+  "Сталь": { formula: "Fe+C", emoji: "⚔️" },
+  "Сероводород": { formula: "H₂S", emoji: "🥚" },
+
+  // Соединения 2-го уровня
+  "Газировка": { formula: "H₂CO₃", emoji: "🥤" },
+  "Серная кислота": { formula: "H₂SO₄", emoji: "☣️" },
+  "Азотная кислота": { formula: "HNO₃", emoji: "💥" },
+  "Спирт": { formula: "C₂H₅OH", emoji: "🍷" },
+  "Глюкоза": { formula: "C₆H₁₂O₆", emoji: "🍬" },
+  "Пищевая сода": { formula: "NaHCO₃", emoji: "🧁" },
+  "Сухой лёд": { formula: "CO₂ (тв.)", emoji: "🧊" },
+  "Порох": { formula: "KNO₃+C+S", emoji: "🧨" },
+  "Мыло": { formula: "R-COONa", emoji: "🧼" },
+  "Уксус": { formula: "CH₃COOH", emoji: "🥗" },
+  "Перекись водорода": { formula: "H₂O₂", emoji: "🩹" },
+  "Хлороформ": { formula: "CHCl₃", emoji: "💤" }
+};
+
+// Таблица реакций: "Элемент1+Элемент2" (в алфавитном порядке) -> "Результат"
+const RECIPES = {
+  "Водород+Кислород": "Вода",
+  "Кислород+Углерод": "Углекислый газ",
+  "Углекислый газ+Углерод": "Угарный газ",
+  "Водород+Углерод": "Метан",
+  "Азот+Водород": "Аммиак",
+  "Натрий+Хлор": "Поваренная соль",
+  "Железо+Кислород": "Ржавчина",
+  "Кислород+Сера": "Сернистый газ",
+  "Углерод+Энергия": "Алмаз",
+  "Кислород+Энергия": "Озон",
+  "Водород+Хлор": "Соляная кислота",
+  "Вода+Натрий": "Едкий натр",
+  "Железо+Углерод": "Сталь",
+  "Водород+Сера": "Сероводород",
+
+  // Сложные реакции
+  "Вода+Углекислый газ": "Газировка",
+  "Вода+Сернистый газ": "Серная кислота",
+  "Аммиак+Кислород": "Азотная кислота",
+  "Вода+Метан": "Спирт",
+  "Вода+Газировка": "Глюкоза",
+  "Едкий натр+Углекислый газ": "Пищевая сода",
+  "Азот+Углекислый газ": "Сухой лёд",
+  "Азотная кислота+Сера": "Порох",
+  "Едкий натр+Спирт": "Мыло",
+  "Кислород+Спирт": "Уксус",
+  "Вода+Кислород": "Перекись водорода",
+  "Метан+Хлор": "Хлороформ",
+  "Едкий натр+Соляная кислота": "Поваренная соль"
+};
+
+const STARTERS = ["Водород", "Кислород", "Углерод", "Азот", "Натрий", "Хлор", "Железо", "Сера", "Энергия"];
+
+let discovered = JSON.parse(localStorage.getItem("chemcraft_discovered")) || [...STARTERS];
+let boardItems = [];
+let zIndexCounter = 10;
+
+const workspace = document.getElementById("workspace");
+const inventoryEl = document.getElementById("inventory");
+const counterEl = document.getElementById("counter");
+const searchInput = document.getElementById("search");
+
+function saveProgress() {
+  localStorage.setItem("chemcraft_discovered", JSON.stringify(discovered));
+  updateCounter();
+}
+
+function updateCounter() {
+  counterEl.textContent = `${discovered.length} / ${Object.keys(ELEMENTS).length}`;
+}
+
+// Отрисовка правого меню
+function renderInventory() {
+  const query = searchInput.value.toLowerCase();
+  inventoryEl.innerHTML = "";
+
+  discovered.forEach(name => {
+    const info = ELEMENTS[name];
+    if (!info) return;
+    if (name.toLowerCase().includes(query) || info.formula.toLowerCase().includes(query)) {
+      const el = createElementNode(name, false);
+      
+      // Перетаскивание из инвентаря на стол
+      el.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        const rect = el.getBoundingClientRect();
+        const spawned = spawnOnBoard(name, rect.left, rect.top);
+        startDrag(spawned, e);
+      });
+
+      inventoryEl.appendChild(el);
+    }
+  });
+}
+
+// Создание HTML-узла элемента
+function createElementNode(name, isBoardItem, isNew = false) {
+  const info = ELEMENTS[name];
+  const div = document.createElement("div");
+  div.className = "element" + (isBoardItem ? " board-item pop-anim" : "");
+  div.dataset.name = name;
+
+  div.innerHTML = `
+    <span>${info.emoji}</span>
+    <span>${name}</span>
+    <span class="formula">${info.formula}</span>
+    ${isNew ? '<span class="new-badge">Новое!</span>' : ''}
+  `;
+  return div;
+}
+
+// Добавление элемента на рабочий стол
+function spawnOnBoard(name, x, y, isNew = false) {
+  const node = createElementNode(name, true, isNew);
+  node.style.left = `${x}px`;
+  node.style.top = `${y}px`;
+  node.style.zIndex = ++zIndexCounter;
+
+  workspace.appendChild(node);
+  boardItems.push(node);
+
+  // Перетаскивание уже находящегося на столе элемента
+  node.addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    startDrag(node, e);
+  });
+
+  // Удаление по правому клику
+  node.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    removeBoardItem(node);
+  });
+
+  return node;
+}
+
+function removeBoardItem(node) {
+  workspace.removeChild(node);
+  boardItems = boardItems.filter(item => item !== node);
+}
+
+// Логика перетаскивания и слияния
+function startDrag(node, startEvent) {
+  node.classList.add("dragging");
+  node.style.zIndex = ++zIndexCounter;
+
+  const rect = node.getBoundingClientRect();
+  const offsetX = startEvent.clientX - rect.left;
