@@ -377,3 +377,120 @@ function spawnOnBoard(name, x, y, isNew = false) {
 }
 
 function removeBoardItem(node) {
+  if (node.parentNode) node.parentNode.removeChild(node);
+  boardItems = boardItems.filter(item => item !== node);
+}
+
+function startDrag(node, startEvent) {
+  if (startEvent.cancelable) startEvent.preventDefault();
+  node.classList.add("dragging");
+  node.style.zIndex = ++zIndexCounter;
+
+  const rect = node.getBoundingClientRect();
+  const startCoords = getClientCoords(startEvent);
+  const offsetX = startCoords.x - rect.left;
+  const offsetY = startCoords.y - rect.top;
+  let targetOverlap = null;
+
+  function onMove(e) {
+    if (e.cancelable) e.preventDefault();
+    const coords = getClientCoords(e);
+    node.style.left = `${coords.x - offsetX}px`;
+    node.style.top = `${coords.y - offsetY}px`;
+
+    targetOverlap = findOverlap(node);
+    boardItems.forEach(item => {
+      if (item === targetOverlap) {
+        item.classList.add("highlight");
+      } else {
+        item.classList.remove("highlight");
+      }
+    });
+  }
+
+  function onEnd(e) {
+    document.removeEventListener("mousemove", onMove);
+    document.removeEventListener("mouseup", onEnd);
+    document.removeEventListener("touchmove", onMove);
+    document.removeEventListener("touchend", onEnd);
+    node.classList.remove("dragging");
+
+    const coords = getClientCoords(e);
+    const sidebarRect = document.getElementById("sidebar").getBoundingClientRect();
+    const inSidebar = coords.x >= sidebarRect.left && coords.x <= sidebarRect.right &&
+                      coords.y >= sidebarRect.top && coords.y <= sidebarRect.bottom;
+
+    if (inSidebar) {
+      removeBoardItem(node);
+      return;
+    }
+
+    if (targetOverlap) {
+      targetOverlap.classList.remove("highlight");
+      tryCombine(node, targetOverlap);
+    }
+  }
+
+  document.addEventListener("mousemove", onMove);
+  document.addEventListener("mouseup", onEnd);
+  document.addEventListener("touchmove", onMove, { passive: false });
+  document.addEventListener("touchend", onEnd);
+}
+
+function findOverlap(draggedNode) {
+  const r1 = draggedNode.getBoundingClientRect();
+  for (let i = boardItems.length - 1; i >= 0; i--) {
+    const other = boardItems[i];
+    if (other === draggedNode) continue;
+    const r2 = other.getBoundingClientRect();
+
+    const overlap = !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom);
+    if (overlap) return other;
+  }
+  return null;
+}
+
+function tryCombine(itemA, itemB) {
+  const nameA = itemA.dataset.name;
+  const nameB = itemB.dataset.name;
+  const key = [nameA, nameB].sort().join("+");
+
+  const resultName = RECIPES[key];
+  if (resultName && ELEMENTS[resultName]) {
+    const rect = itemB.getBoundingClientRect();
+    removeBoardItem(itemA);
+    removeBoardItem(itemB);
+
+    let isNew = false;
+    if (!discovered.includes(resultName)) {
+      discovered.push(resultName);
+      isNew = true;
+      saveProgress();
+      renderInventory();
+    }
+
+    spawnOnBoard(resultName, rect.left, rect.top, isNew);
+  }
+}
+
+function clearBoard() {
+  boardItems.forEach(item => {
+    if (item.parentNode) item.parentNode.removeChild(item);
+  });
+  boardItems = [];
+}
+
+function resetProgress() {
+  if (confirm("Сбросить все открытые химические элементы?")) {
+    discovered = [...STARTERS];
+    saveProgress();
+    renderInventory();
+    clearBoard();
+  }
+}
+
+updateCounter();
+renderInventory();
+</script>
+</body>
+</html>
