@@ -480,3 +480,153 @@
   function renderInventory() {
     const query = searchEl.value.trim().toLowerCase();
    inventoryEl.innerHTML = "";
+countEl.textContent = discovered.size;
+
+    [...discovered].forEach(name => {
+      const el = ALL_ELEMENTS.get(name);
+      if (!el) return;
+      if (query && !el.name.toLowerCase().includes(query) && !el.formula.toLowerCase().includes(query)) return;
+
+      const chip = document.createElement("div");
+      chip.className = "item";
+      chip.innerHTML = createChipHTML(el);
+      chip.addEventListener("pointerdown", (e) => spawnAndDragFromSidebar(e, el));
+      inventoryEl.appendChild(chip);
+    });
+  }
+
+  function spawnWorkspaceItem(el, x, y, isNew = false) {
+    const itemObj = { id: nextId++, name: el.name, x, y, dom: null };
+    const chip = document.createElement("div");
+    chip.className = "item workspace-item" + (isNew ? " new-pop" : "");
+    chip.innerHTML = createChipHTML(el);
+    chip.style.left = `${x}px`;
+    chip.style.top = `${y}px`;
+
+    chip.addEventListener("pointerdown", (e) => startDragWorkspaceItem(e, itemObj));
+    chip.addEventListener("dblclick", () => removeWorkspaceItem(itemObj.id));
+
+    workspaceEl.appendChild(chip);
+    itemObj.dom = chip;
+    workspaceItems.push(itemObj);
+    return itemObj;
+  }
+
+  function removeWorkspaceItem(id) {
+    const idx = workspaceItems.findIndex(i => i.id === id);
+    if (idx !== -1) {
+      workspaceItems[idx].dom.remove();
+      workspaceItems.splice(idx, 1);
+    }
+  }
+
+  let activeDrag = null;
+
+  function spawnAndDragFromSidebar(e, el) {
+    e.preventDefault();
+    const rect = workspaceEl.getBoundingClientRect();
+    const x = Math.min(Math.max(10, e.clientX - rect.left - 50), rect.width - 140);
+    const y = Math.min(Math.max(10, e.clientY - rect.top - 20), rect.height - 50);
+    const itemObj = spawnWorkspaceItem(el, x, y, false);
+    startDragWorkspaceItem(e, itemObj, true);
+  }
+
+  function startDragWorkspaceItem(e, itemObj, fromSidebar = false) {
+    e.preventDefault();
+    e.stopPropagation();
+    const rect = itemObj.dom.getBoundingClientRect();
+    activeDrag = {
+      item: itemObj,
+      offsetX: fromSidebar ? rect.width / 2 : e.clientX - rect.left,
+      offsetY: fromSidebar ? rect.height / 2 : e.clientY - rect.top,
+      target: null
+    };
+    itemObj.dom.classList.add("dragging");
+  }
+
+  window.addEventListener("pointermove", (e) => {
+    if (!activeDrag) return;
+    const wsRect = workspaceEl.getBoundingClientRect();
+    const x = e.clientX - wsRect.left - activeDrag.offsetX;
+    const y = e.clientY - wsRect.top - activeDrag.offsetY;
+
+    activeDrag.item.x = x;
+    activeDrag.item.y = y;
+    activeDrag.item.dom.style.left = `${x}px`;
+    activeDrag.item.dom.style.top = `${y}px`;
+
+    const dragRect = activeDrag.item.dom.getBoundingClientRect();
+    let closest = null;
+    let minDist = 55;
+
+    workspaceItems.forEach(other => {
+      other.dom.classList.remove("highlight");
+      if (other.id === activeDrag.item.id) return;
+      const oRect = other.dom.getBoundingClientRect();
+      const dx = (dragRect.left + dragRect.width / 2) - (oRect.left + oRect.width / 2);
+      const dy = (dragRect.top + dragRect.height / 2) - (oRect.top + oRect.height / 2);
+      const dist = Math.hypot(dx, dy);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = other;
+      }
+    });
+
+    activeDrag.target = closest;
+    if (closest) closest.dom.classList.add("highlight");
+  });
+
+  window.addEventListener("pointerup", () => {
+    if (!activeDrag) return;
+    const { item, target } = activeDrag;
+    item.dom.classList.remove("dragging");
+
+    const wsRect = workspaceEl.getBoundingClientRect();
+    if (item.x > wsRect.width - 30) {
+      removeWorkspaceItem(item.id);
+      activeDrag = null;
+      return;
+    }
+
+    if (target) {
+      target.dom.classList.remove("highlight");
+      const key = [item.name, target.name].sort().join("|");
+      const result = RECIPES.get(key);
+
+      if (result) {
+        const midX = (item.x + target.x) / 2;
+        const midY = (item.y + target.y) / 2;
+        removeWorkspaceItem(item.id);
+        removeWorkspaceItem(target.id);
+
+        const isNewDiscovery = !discovered.has(result.name);
+        if (isNewDiscovery) {
+          discovered.add(result.name);
+          saveProgress();
+          renderInventory();
+        }
+        spawnWorkspaceItem(result, midX, midY, true);
+      }
+    }
+    activeDrag = null;
+  });
+
+  searchEl.addEventListener("input", renderInventory);
+
+  document.getElementById("clear-btn").addEventListener("click", () => {
+    workspaceItems.forEach(i => i.dom.remove());
+    workspaceItems = new Array();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", () => {
+    if (!confirm("Сбросить весь прогресс открытых веществ?")) return;
+    discovered = new Set(INITIAL_ELEMENTS.map(e => e.name));
+    saveProgress();
+    renderInventory();
+    document.getElementById("clear-btn").click();
+  });
+
+  renderInventory();
+  </script>
+</body>
+</html>
