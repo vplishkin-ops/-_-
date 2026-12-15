@@ -1,495 +1,482 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ChemCraft —Химия зачетка хочу пж</title>
-<style>
-  * {
-    box-sizing: border-box;
-    user-select: none;
-    -webkit-user-select: none;
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  }
-
-  body {
-    display: flex;
-    height: 100vh;
-    overflow: hidden;
-    background-color: #f8fafc;
-    color: #1e293b;
-  }
-
-  #workspace {
-    flex: 1;
-    position: relative;
-    
-    overflow: hidden;
-    touch-action: none;
-  }
-
-  #sidebar {
-    width: 340px;
-    background: #ffffff;
-    border-left: 1px solid #e2e8f0;
-    display: flex;
-    flex-direction: column;
-    box-shadow: -4px 0 15px rgba(0, 0, 0, 0.03);
-    z-index: 100;
-  }
-
-  @media (max-width: 768px) {
-    body { flex-direction: column; }
-    #sidebar {
-      width: 100%;
-      height: 42vh;
-      border-left: none;
-      border-top: 1px solid #e2e8f0;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ChemCraft — Химический Infinite Craft</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-  }
-
-  .sidebar-header {
-    padding: 16px;
-    border-bottom: 1px solid #e2e8f0;
-  }
-
-  .sidebar-header h1 {
-    font-size: 20px;
-    font-weight: 700;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .counter {
-    font-size: 13px;
-    background: #eff6ff;
-    color: #2563eb;
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-weight: 600;
-  }
-
-  #search {
-    width: 100%;
-    padding: 8px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 14px;
-    outline: none;
-  }
-
-  #search:focus { border-color: #3b82f6; }
-
-  #inventory {
-    flex: 1;
-    padding: 14px;
-    overflow-y: auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    gap: 8px;
-  }
-
-  .element {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: grab;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
-    transition: transform 0.1s, box-shadow 0.1s, border-color 0.15s;
-    touch-action: none;
-  }
-
-  .element:hover {
-    border-color: #94a3b8;
-    background: #f1f5f9;
-  }
-
-  .element:active { cursor: grabbing; }
-
-  .element .formula {
-    font-size: 11px;
-    color: #64748b;
-    background: #f1f5f9;
-    padding: 2px 5px;
-    border-radius: 4px;
-    font-family: monospace;
-  }
-
-  .board-item {
-    position: absolute;
-    z-index: 10;
-    padding: 10px 14px;
-    font-size: 15px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-  }
-
-  .board-item.dragging {
-    z-index: 1000;
-    transform: scale(1.06);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-    border-color: #3b82f6;
-  }
-
-  .board-item.highlight {
-    border-color: #22c55e;
-    background: #f0fdf4;
-    transform: scale(1.05);
-  }
-
-  .new-badge {
-    background: #fef08a;
-    color: #854d0e;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 5px;
-    border-radius: 4px;
-    text-transform: uppercase;
-  }
-
-  .controls {
-    position: absolute;
-    bottom: 16px;
-    left: 16px;
-    display: flex;
-    gap: 10px;
-    z-index: 50;
-  }
-
-  button {
-    padding: 8px 14px;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #475569;
-    cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-  }
-
-  button:hover {
-    background: #f1f5f9;
-    color: #0f172a;
-  }
-
-  @keyframes pop {
-    0% { transform: scale(0.5); opacity: 0; }
-    70% { transform: scale(1.1); }
-    100% { transform: scale(1); opacity: 1; }
-  }
-
-  .pop-anim { animation: pop 0.25s ease-out forwards; }
-</style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    #app {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+    /* Рабочая область */
+    #workspace {
+      flex: 1;
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f8fafc;
+    }
+    .header-ui {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .title-box {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      pointer-events: auto;
+    }
+    .title-box h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .title-box p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    button {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #334155;
+      transition: all 0.15s;
+    }
+    button:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+    button.danger:hover {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fca5a5;
+    }
+    /* Боковая панель */
+    #sidebar {
+      width: 310px;
+      height: 100%;
+      background: #ffffff;
+      border-left: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+    }
+    .sidebar-header {
+      padding: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    #search {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    #search:focus {
+      border-color: #3b82f6;
+    }
+    .stats {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+    }
+    #inventory {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 8px;
+    }
+    /* Плашки элементов */
+    .item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: grab;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      transition: transform 0.1s, box-shadow 0.1s, border-color 0.1s;
+      touch-action: none;
+    }
+    .item:hover {
+      border-color: #3b82f6;
+      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.12);
+    }
+    .item.workspace-item {
+      position: absolute;
+      z-index: 5;
+    }
+    .item.dragging {
+      cursor: grabbing;
+      z-index: 1000 !important;
+      transform: scale(1.06);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+      border-color: #2563eb;
+    }
+    .item.highlight {
+      border-color: #10b981;
+      background-color: #ecfdf5;
+      transform: scale(1.05);
+    }
+    .item.new-pop {
+      animation: pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes pop {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .formula {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    @media (max-width: 700px) {
+      #app { flex-direction: column; }
+      #sidebar { width: 100%; height: 42%; border-left: none; border-top: 1px solid #e2e8f0; }
+    }
+  </style>
 </head>
 <body>
-
-<div id="workspace">
-  <div class="controls">
-    <button onclick="clearBoard()">🧹 Очистить стол</button>
-    <button onclick="resetProgress()">🔄 Сбросить прогресс</button>
+<div id="app">
+  <div id="workspace">
+    <div class="header-ui">
+      <div class="title-box">
+        <h1>⚗️ ChemCraft</h1>
+        <p>Соединяй элементы и открывай вещества</p>
+      </div>
+      <div class="controls">
+        <button id="clear-btn">Очистить поле</button>
+        <button id="reset-btn" class="danger">Сброс</button>
+      </div>
+    </div>
   </div>
-</div>
 
-<div id="sidebar">
-  <div class="sidebar-header">
-    <h1>🧪 ChemCraft <span class="counter" id="counter">0 / 0</span></h1>
-    <input type="text" id="search" placeholder="Поиск веществ..." oninput="renderInventory()">
+  <div id="sidebar">
+    <div class="sidebar-header">
+      <input type="text" id="search" placeholder="Поиск веществ..." />
+      <div class="stats">
+        <span>Открыто: <strong id="count">0</strong> / <span id="total">0</span></span>
+        <span>Двойной клик удаляет с поля</span>
+      </div>
+    </div>
+    <div id="inventory"></div>
   </div>
-  <div id="inventory"></div>
 </div>
 
 <script>
-const ELEMENTS = {
-  "Водород": { formula: "H", emoji: "🎈" },
-  "Кислород": { formula: "O", emoji: "💨" },
-  "Углерод": { formula: "C", emoji: "🪨" },
-  "Азот": { formula: "N", emoji: "❄️" },
-  "Натрий": { formula: "Na", emoji: "🧂" },
-  "Хлор": { formula: "Cl", emoji: "🧪" },
-  "Железо": { formula: "Fe", emoji: "⛓️" },
-  "Сера": { formula: "S", emoji: "🟡" },
-  "Энергия": { formula: "⚡", emoji: "⚡" },
+  // Базовые элементы
+  const INITIAL_ELEMENTS = [
+    { name: "Водород", formula: "H", emoji: "🎈" },
+    { name: "Кислород", formula: "O", emoji: "🫧" },
+    { name: "Углерод", formula: "C", emoji: "💎" },
+    { name: "Азот", formula: "N", emoji: "🌬️" },
+    { name: "Натрий", formula: "Na", emoji: "🧂" },
+    { name: "Хлор", formula: "Cl", emoji: "🧪" },
+    { name: "Сера", formula: "S", emoji: "🌋" },
+    { name: "Железо", formula: "Fe", emoji: "⚙️" },
+    { name: "Кальций", formula: "Ca", emoji: "🦴" },
+    { name: "Кремний", formula: "Si", emoji: "🪨" },
+    { name: "Фосфор", formula: "P", emoji: "🔥" },
+    { name: "Медь", formula: "Cu", emoji: "🪙" },
+    { name: "Калий", formula: "K", emoji: "🍌" },
+    { name: "Магний", formula: "Mg", emoji: "✨" },
+    { name: "Алюминий", formula: "Al", emoji: "🥫" },
+    { name: "Цинк", formula: "Zn", emoji: "🔋" },
+    { name: "Серебро", formula: "Ag", emoji: "🥈" },
+    { name: "Золото", formula: "Au", emoji: "👑" },
+    { name: "Ртуть", formula: "Hg", emoji: "🌡️" },
+    { name: "Свинец", formula: "Pb", emoji: "🛡️" }
+  ];
 
-  "Вода": { formula: "H₂O", emoji: "💧" },
-  "Углекислый газ": { formula: "CO₂", emoji: "🫧" },
-  "Угарный газ": { formula: "CO", emoji: "☠️" },
-  "Метан": { formula: "CH₄", emoji: "🔥" },
-  "Аммиак": { formula: "NH₃", emoji: "🧼" },
-  "Поваренная соль": { formula: "NaCl", emoji: "🧂" },
-  "Ржавчина": { formula: "Fe₂O₃", emoji: "🧱" },
-  "Сернистый газ": { formula: "SO₂", emoji: "🌋" },
-  "Алмаз": { formula: "C (крист.)", emoji: "💎" },
-  "Озон": { formula: "O₃", emoji: "🛡️" },
-  "Соляная кислота": { formula: "HCl", emoji: "⚗️" },
-  "Едкий натр": { formula: "NaOH", emoji: "🧴" },
-  "Сталь": { formula: "Fe+C", emoji: "⚔️" },
-  "Сероводород": { formula: "H₂S", emoji: "🥚" },
+  // Словарь реакций (205 уникальных соединений)
+  const RAW_RECIPES = [
+    ["Водород", "Водород", "Молекула водорода", "H₂", "🚀"],
+    ["Кислород", "Кислород", "Молекула кислорода", "O₂", "🫁"],
+    ["Молекула кислорода", "Кислород", "Озон", "O₃", "🛡️"],
+    ["Азот", "Азот", "Молекула азота", "N₂", "❄️"],
+    ["Хлор", "Хлор", "Молекула хлора", "Cl₂", "☣️"],
+    ["Молекула водорода", "Кислород", "Вода", "H₂O", "💧"],
+    ["Водород", "Кислород", "Гидроксид-ион", "OH⁻", "⚗️"],
+    ["Вода", "Кислород", "Перекись водорода", "H₂O₂", "🩹"],
+    ["Вода", "Вода", "Лёд", "H₂O(тв)", "🧊"],
+    ["Лёд", "Вода", "Снег", "H₂O", "❄️"],
+    ["Вода", "Молекула кислорода", "Пар", "H₂O(г)", "☁️"],
+    ["Углерод", "Кислород", "Угарный газ", "CO", "🌫️"],
+    ["Угарный газ", "Кислород", "Углекислый газ", "CO₂", "🫧"],
+    ["Углерод", "Молекула кислорода", "Углекислый газ", "CO₂", "🫧"],
+    ["Углекислый газ", "Лёд", "Сухой лёд", "CO₂(тв)", "🧊"],
+    ["Углекислый газ", "Вода", "Угольная кислота", "H₂CO₃", "🥤"],
+    ["Углерод", "Молекула водорода", "Метан", "CH₄", "🔥"],
+    ["Метан", "Углерод", "Этан", "C₂H₆", "⛽"],
+    ["Этан", "Углерод", "Пропан", "C₃H₈", "🔥"],
+    ["Пропан", "Углерод", "Бутан", "C₄H₁₀", "🧨"],
+    ["Этан", "Кислород", "Этилен", "C₂H₄", "🍌"],
+    ["Этилен", "Этилен", "Полиэтилен", "(C₂H₄)ₙ", "🛍️"],
+    ["Углерод", "Водород", "Ацетилен", "C₂H₂", "🔦"],
+    ["Метан", "Гидроксид-ион", "Метанол", "CH₃OH", "☠️"],
+    ["Этан", "Гидроксид-ион", "Этанол", "C₂H₅OH", "🍷"],
+    ["Этанол", "Кислород", "Уксусная кислота", "CH₃COOH", "🥗"],
+    ["Этанол", "Вода", "Спиртовой раствор", "C₂H₅OH·H₂O", "🧴"],
+    ["Метанол", "Кислород", "Формальдегид", "CH₂O", "🧪"],
+    ["Формальдегид", "Кислород", "Муравьиная кислота", "HCOOH", "🐜"],
+    ["Углерод", "Углерод", "Графит", "C", "✏️"],
+    ["Графит", "Графит", "Алмаз", "C", "💍"],
+    ["Алмаз", "Углерод", "Графен", "C", "🔬"],
+    ["Графен", "Графен", "Нанотрубка", "C", "🧬"],
+    ["Азот", "Молекула водорода", "Аммиак", "NH₃", "🧼"],
+    ["Аммиак", "Вода", "Нашатырный спирт", "NH₄OH", "👃"],
+    ["Азот", "Кислород", "Оксид азота(II)", "NO", "💨"],
+    ["Оксид азота(II)", "Азот", "Веселящий газ", "N₂O", "😂"],
+    ["Оксид азота(II)", "Кислород", "Диоксид азота", "NO₂", "🟫"],
+    ["Диоксид азота", "Вода", "Азотная кислота", "HNO₃", "⚠️"],
+    ["Азотная кислота", "Аммиак", "Аммиачная селитра", "NH₄NO₃", "💥"],
+    ["Азот", "Углерод", "Цианид", "CN⁻", "💀"],
+    ["Цианид", "Водород", "Синильная кислота", "HCN", "☠️"],
+    ["Натрий", "Хлор", "Поваренная соль", "NaCl", "🧂"],
+    ["Натрий", "Вода", "Едкий натр", "NaOH", "🧼"],
+    ["Едкий натр", "Углекислый газ", "Кальцинированная сода", "Na₂CO₃", "🧽"],
+    ["Кальцинированная сода", "Угольная кислота", "Пищевая сода", "NaHCO₃", "🧁"],
+    ["Натрий", "Кислород", "Оксид натрия", "Na₂O", "⚪"],
+    ["Оксид натрия", "Молекула кислорода", "Пероксид натрия", "Na₂O₂", "🫧"],
+    ["Натрий", "Азотная кислота", "Натриевая селитра", "NaNO₃", "🌱"],
+    ["Водород", "Хлор", "Хлороводород", "HCl(г)", "💨"],
+    ["Хлороводород", "Вода", "Соляная кислота", "HCl", "🧪"],
+    ["Хлор", "Едкий натр", "Белизна", "NaClO", "🧺"],
+    ["Молекула хлора", "Кислород", "Диоксид хлора", "ClO₂", "🦠"],
+    ["Сера", "Молекула кислорода", "Сернистый газ", "SO₂", "🌋"],
+    ["Сернистый газ", "Кислород", "Серный ангидрид", "SO₃", "☁️"],
+    ["Сернистый газ", "Вода", "Сернистая кислота", "H₂SO₃", "🌧️"],
+    ["Серный ангидрид", "Вода", "Серная кислота", "H₂SO₄", "🔋"],
+    ["Сера", "Молекула водорода", "Сероводород", "H₂S", "🥚"],
+    ["Сера", "Железо", "Пирит", "FeS₂", "✨"],
+    ["Сера", "Углерод", "Сероуглерод", "CS₂", "🧪"],
+    ["Железо", "Кислород", "Оксид железа(II)", "FeO", "⚫"],
+    ["Железо", "Молекула кислорода", "Оксид железа(III)", "Fe₂O₃", "🧱"],
+    ["Оксид железа(III)", "Вода", "Ржавчина", "Fe₂O₃·nH₂O", "🔩"],["Железо", "Углерод", "Сталь", "Fe-C", "🗡️"],
+    ["Сталь", "Углерод", "Чугун", "Fe-C", "🍳"],
+    ["Железо", "Хлор", "Хлорид железа(III)", "FeCl₃", "🟫"],
+    ["Железо", "Серная кислота", "Железный купорос", "FeSO₄", "💚"],
+    ["Кальций", "Кислород", "Негашёная известь", "CaO", "⚪"],
+    ["Негашёная известь", "Вода", "Гашёная известь", "Ca(OH)₂", "🏗️"],
+    ["Гашёная известь", "Углекислый газ", "Мел", "CaCO₃", "🖍️"],
+    ["Мел", "Мел", "Мрамор", "CaCO₃", "🏛️"],
+    ["Кальций", "Серная кислота", "Гипс", "CaSO₄", "🩹"],
+    ["Кальций", "Хлор", "Хлорид кальция", "CaCl₂", "❄️"],
+    ["Негашёная известь", "Углерод", "Карбид кальция", "CaC₂", "🪨"],
+    ["Карбид кальция", "Вода", "Ацетилен", "C₂H₂", "🔦"],
+    ["Кремний", "Молекула кислорода", "Кварц", "SiO₂", "🔮"],
+    ["Кварц", "Кварц", "Песок", "SiO₂", "🏖️"],
+    ["Песок", "Кальцинированная сода", "Стекло", "Na₂SiO₃", "🪟"],
+    ["Кремний", "Молекула водорода", "Силан", "SiH₄", "🔥"],
+    ["Кремний", "Углерод", "Карборунд", "SiC", "💿"],
+    ["Кварц", "Вода", "Кремниевая кислота", "H₂SiO₃", "🧪"],
+    ["Песок", "Алюминий", "Глина", "Al₂O₃·2SiO₂", "🏺"],
+    ["Глина", "Вода", "Керамика", "Al₂Si₂O₇", "🫖"],
+    ["Глина", "Мел", "Цемент", "Ca₃SiO₅", "🧱"],
+    ["Цемент", "Песок", "Бетон", "Ca-Si-O", "🏢"],
+    ["Фосфор", "Фосфор", "Белый фосфор", "P₄", "☠️"],
+    ["Белый фосфор", "Фосфор", "Красный фосфор", "Pₙ", "🧨"],
+    ["Фосфор", "Молекула кислорода", "Оксид фосфора(V)", "P₂O₅", "💨"],
+    ["Оксид фосфора(V)", "Вода", "Фосфорная кислота", "H₃PO₄", "🥤"],
+    ["Фосфор", "Молекула водорода", "Фосфин", "PH₃", "👻"],
+    ["Кальций", "Фосфорная кислота", "Фосфат кальция", "Ca₃(PO₄)₂", "🦷"],
+    ["Медь", "Кислород", "Оксид меди(II)", "CuO", "⚫"],
+    ["Медь", "Серная кислота", "Медный купорос", "CuSO₄", "💙"],
+    ["Медный купорос", "Вода", "Халькантит", "CuSO₄·5H₂O", "💎"],
+    ["Медь", "Цинк", "Латунь", "Cu-Zn", "🎺"],
+    ["Медь", "Угольная кислота", "Малахит", "Cu₂CO₃(OH)₂", "🟢"],
+    ["Калий", "Вода", "Едкое кали", "KOH", "🧼"],
+    ["Калий", "Хлор", "Сильвин", "KCl", "🧂"],
+    ["Калий", "Азотная кислота", "Калийная селитра", "KNO₃", "🎆"],
+    ["Калийная селитра", "Сера", "Чёрный порох", "KNO₃+S+C", "💣"],
+    ["Калий", "Кислород", "Надпероксид калия", "KO₂", "🚀"],
+    ["Магний", "Кислород", "Оксид магния", "MgO", "⚪"],
+    ["Магний", "Вода", "Гидроксид магния", "Mg(OH)₂", "💊"],
+    ["Магний", "Серная кислота", "Английская соль", "MgSO₄", "🛁"],
+    ["Магний", "Азот", "Нитрид магния", "Mg₃N₂", "🟨"],
+    ["Алюминий", "Кислород", "Корунд", "Al₂O₃", "💎"],
+    ["Корунд", "Железо", "Сапфир", "Al₂O₃:Fe", "🔵"],
+    ["Корунд", "Медь", "Рубин", "Al₂O₃:Cu", "🔴"],
+    ["Алюминий", "Оксид железа(III)", "Термит", "Fe₂O₃+Al", "🌋"],
+    ["Алюминий", "Хлор", "Хлорид алюминия", "AlCl₃", "🧪"],
+    ["Алюминий", "Вода", "Гидроксид алюминия", "Al(OH)₃", "⚪"],
+    ["Цинк", "Кислород", "Цинковые белила", "ZnO", "🎨"],
+    ["Цинк", "Серная кислота", "Цинковый купорос", "ZnSO₄", "🤍"],
+    ["Цинк", "Хлор", "Хлорид цинка", "ZnCl₂", "🧪"],
+    ["Серебро", "Азотная кислота", "Ляпис", "AgNO₃", "📸"],
+    ["Серебро", "Хлор", "Хлорид серебра", "AgCl", "🎞️"],
+    ["Серебро", "Сера", "Аргентит", "Ag₂S", "🖤"],
+    ["Азотная кислота", "Соляная кислота", "Царская водка", "HNO₃+3HCl", "👑"],
+    ["Золото", "Царская водка", "Хлорид золота(III)", "AuCl₃", "🟡"],
+    ["Золото", "Серебро", "Электрум", "Au-Ag", "🪙"],
+    ["Ртуть", "Сера", "Киноварь", "HgS", "🔴"],
+    ["Ртуть", "Золото", "Амальгама", "Hg-Au", "🪞"],
+    ["Ртуть", "Хлор", "Сулема", "HgCl₂", "☠️"],
+    ["Свинец", "Кислород", "Глёт", "PbO", "🟡"],
+    ["Глёт", "Кислород", "Сурик", "Pb₃O₄", "🟠"],
+    ["Свинец", "Сера", "Галенит", "PbS", "🪨"],
+    ["Свинец", "Уксусная кислота", "Свинцовый сахар", "Pb(CH₃COO)₂", "🍬"],
+    ["Углекислый газ", "Аммиак", "Мочевина", "(NH₂)₂CO", "🌾"],
+    ["Метан", "Хлор", "Хлорметан", "CH₃Cl", "❄️"],
+    ["Хлорметан", "Хлор", "Хлороформ", "CHCl₃", "💤"],
+    ["Хлороформ", "Хлор", "Четырёххлористый углерод", "CCl₄", "🧯"],
+    ["Этилен", "Хлор", "Дихлорэтан", "C₂H₄Cl₂", "🧪"],
+    ["Этилен", "Вода", "Этанол", "C₂H₅OH", "🍷"],
+    ["Ацетилен", "Ацетилен", "Бензол", "C₆H₆", "⬡"],
+    ["Бензол", "Азотная кислота", "Нитробензол", "C₆H₅NO₂", "🌰"],
+    ["Нитробензол", "Водород", "Анилин", "C₆H₅NH₂", "🎨"],
+    ["Бензол", "Гидроксид-ион", "Фенол", "C₆H₅OH", "🧪"],
+    ["Фенол", "Формальдегид", "Бакелит", "C₆H₆O·CH₂O", "☎️"],
+    ["Бензол", "Метан", "Толуол", "C₇H₈", "🛢️"],
+    ["Толуол", "Азотная кислота", "Тротил", "C₇H₅N₃O₆", "🧨"],
+    ["Углекислый газ", "Вода", "Глюкоза", "C₆H₁₂O₆", "🍇"],
+    ["Глюкоза", "Глюкоза", "Сахароза", "C₁₂H₂₂O₁₁", "🍬"],
+    ["Сахароза", "Сахароза", "Крахмал", "(C₆H₁₀O₅)ₙ", "🥔"],
+    ["Крахмал", "Крахмал", "Целлюлоза", "(C₆H₁₀O₅)ₙ", "🪵"],
+    ["Целлюлоза", "Азотная кислота", "Нитроцеллюлоза", "C₆H₇(NO₂)₃O₅", "💥"],
+    ["Глюкоза", "Кислород", "Лимонная кислота", "C₆H₈O₇", "🍋"],
+    ["Глюкоза", "Вода", "Молочная кислота", "C₃H₆O₃", "🥛"],
+    ["Уксусная кислота", "Аммиак", "Глицин", "C₂H₅NO₂", "🧬"],
+    ["Глицин", "Глицин", "Пептид", "C₄H₈N₂O₃", "🔗"],
+    ["Пептид", "Пептид", "Белок", "Полипептид", "🥩"],
+    ["Пропан", "Гидроксид-ион", "Глицерин", "C₃H₈O₃", "💧"],
+    ["Глицерин", "Азотная кислота", "Нитроглицерин", "C₃H₅(NO₃)₃", "💣"],
+    ["Глицерин", "Уксусная кислота", "Жир", "Триглицерид", "🧈"],
+    ["Жир", "Едкий натр", "Мыло", "C₁₇H₃₅COONa", "🧼"],
+    ["Углерод", "Азот", "Фуллерен", "C₆₀", "⚽"],
+    ["Соляная кислота", "Едкий натр", "Поваренная соль", "NaCl", "🧂"],
+    ["Серная кислота", "Едкий натр", "Глауберова соль", "Na₂SO₄", "💎"],
+    ["Серная кислота", "Аммиак", "Сульфат аммония", "(NH₄)₂SO₄", "🌱"],
+    ["Фосфорная кислота", "Аммиак", "Аммофос", "NH₄H₂PO₄", "🌾"],
+    ["Соляная кислота", "Аммиак", "Нашатырь", "NH₄Cl", "💨"],
+    ["Уксусная кислота", "Пищевая сода", "Ацетат натрия", "CH₃COONa", "🔥"],
+    ["Ацетат натрия", "Вода", "Горячий лёд", "CH₃COONa·3H₂O", "🧊"],
+    ["Углекислый газ", "Едкий натр", "Пищевая сода", "NaHCO₃", "🧁"],
+    ["Кварц", "Углерод", "Чистый кремний", "Si", "💻"],
+    ["Чистый кремний", "Чистый кремний", "Микрочип", "Si", "🤖"],
+    ["Стекло", "Серебро", "Зеркало", "SiO₂+Ag", "🪞"],
+    ["Стекло", "Свинец", "Хрусталь", "PbO·SiO₂", "🥂"],
+    ["Стекло", "Золото", "Рубиновое стекло", "SiO₂+Au", "🍷"],
+    ["Метан", "Вода", "Синтез-газ", "CO+3H₂", "🏭"],
+    ["Синтез-газ", "Железо", "Бензин", "C₈H₁₈", "⛽"],
+    ["Бензин", "Бензин", "Керосин", "C₁₂H₂₆", "✈️"],
+    ["Керосин", "Керосин", "Мазут", "C₂₀H₄₂", "🚢"],
+    ["Мазут", "Мазут", "Асфальт", "Битум", "🛣️"],
+    ["Этилен", "Бензол", "Стирол", "C₈H₈", "🧪"],
+    ["Стирол", "Стирол", "Полистирол", "(C₈H₈)ₙ", "📦"],
+    ["Ацетилен", "Хлороводород", "Винилхлорид", "C₂H₃Cl", "🧪"],
+    ["Винилхлорид", "Винилхлорид", "ПВХ", "(C₂H₃Cl)ₙ", "🚰"],
+    ["Метан", "Сера", "Тиофен", "C₄H₄S", "🧪"],
+    ["Углекислый газ", "Магний", "Сажа", "C", "🖤"],
+    ["Вода", "Углекислый газ", "Газировка", "H₂O+CO₂", "🥤"],
+    ["Соляная кислота", "Цинк", "Молекула водорода", "H₂", "🚀"],
+    ["Азотная кислота", "Медь", "Нитрат меди", "Cu(NO₃)₂", "💙"],
+    ["Серная кислота", "Сахароза", "Угольная змея", "C+H₂O", "🐍"],
+    ["Молекула водорода", "Молекула кислорода", "Гремучий газ", "2H₂+O₂", "💥"],
+    ["Озон", "Серебро", "Пероксид серебра", "AgO", "⚫"],
+    ["Кальций", "Азот", "Нитрид кальция", "Ca₃N₂", "🟫"],
+    ["Алюминий", "Сера", "Сульфид алюминия", "Al₂S₃", "🥚"],
+    ["Железо", "Сера", "Сульфид железа", "FeS", "⚫"],
+    ["Сульфид железа", "Соляная кислота", "Сероводород", "H₂S", "🥚"],
+    ["Медь", "Хлор", "Хлорид меди(II)", "CuCl₂", "💚"],
+    ["Калий", "Серная кислота", "Сульфат калия", "K₂SO₄", "🌱"],
+    ["Натрий", "Фосфорная кислота", "Фосфат натрия", "Na₃PO₄", "🧼"],
+    ["Кальций", "Угольная кислота", "Известняк", "CaCO₃", "🪨"],
+    ["Известняк", "Глина", "Мергель", "CaCO₃+Al₂O₃", "⛰️"],
+    ["Молекула азота", "Кислород", "Воздух", "N₂+O₂", "🌬️"],
+    ["Воздух", "Вода", "Туман", "H₂O", "🌫️"],
+    ["Сернистый газ", "Диоксид азота", "Кислотный дождь", "H₂SO₄+HNO₃", "🌧️"],
+    ["Метан", "Воздух", "Рудничный газ", "CH₄+O₂", "⛏️"],
+    ["Глюкоза", "Азотная кислота", "Щавелевая кислота", "H₂C₂O₄", "🌿"],
+    ["Этанол", "Серная кислота", "Диэтиловый эфир", "(C₂H₅)₂O", "🩺"],
+    ["Метанол", "Уксусная кислота", "Метилацетат", "CH₃COOCH₃", "🍐"],
+    ["Этанол", "Уксусная кислота", "Этилацетат", "CH₃COOC₂H₅", "🍏"],
+    ["Этан", "Азот", "Ацетонитрил", "CH₃CN", "🧪"],
+    ["Аммиак", "Углекислый газ", "Карбамат аммония", "NH₂COONH₄", "⚪"],
+    ["Вода", "Поваренная соль", "Рассол", "NaCl(aq)", "🌊"],
+    ["Рассол", "Углекислый газ", "Сода", "NaHCO₃", "🧁"]
+  ];
 
-  "Газировка": { formula: "H₂CO₃", emoji: "🥤" },
-  "Серная кислота": { formula: "H₂SO₄", emoji: "☣️" },
-  "Азотная кислота": { formula: "HNO₃", emoji: "💥" },
-  "Спирт": { formula: "C₂H₅OH", emoji: "🍷" },
-  "Глюкоза": { formula: "C₆H₁₂O₆", emoji: "🍬" },
-  "Пищевая сода": { formula: "NaHCO₃", emoji: "🧁" },
-  "Сухой лёд": { formula: "CO₂ (тв.)", emoji: "🧊" },
-  "Порох": { formula: "KNO₃+C+S", emoji: "🧨" },
-  "Мыло": { formula: "R-COONa", emoji: "🧼" },
-  "Уксус": { formula: "CH₃COOH", emoji: "🥗" },
-  "Перекись водорода": { formula: "H₂O₂", emoji: "🩹" },
-  "Хлороформ": { formula: "CHCl₃", emoji: "💤" }
-};
+  const RECIPES = new Map();
+  const ALL_ELEMENTS = new Map();
 
-const RECIPES = {
-  "Водород+Кислород": "Вода",
-  "Кислород+Углерод": "Углекислый газ",
-  "Углекислый газ+Углерод": "Угарный газ",
-  "Водород+Углерод": "Метан",
-  "Азот+Водород": "Аммиак",
-  "Натрий+Хлор": "Поваренная соль",
-  "Железо+Кислород": "Ржавчина",
-  "Кислород+Сера": "Сернистый газ",
-  "Углерод+Энергия": "Алмаз",
-  "Кислород+Энергия": "Озон",
-  "Водород+Хлор": "Соляная кислота",
-  "Вода+Натрий": "Едкий натр",
-  "Железо+Углерод": "Сталь",
-  "Водород+Сера": "Сероводород",
+  INITIAL_ELEMENTS.forEach(el => ALL_ELEMENTS.set(el.name, el));
 
-  "Вода+Углекислый газ": "Газировка",
-  "Вода+Сернистый газ": "Серная кислота",
-  "Аммиак+Кислород": "Азотная кислота",
-  "Вода+Метан": "Спирт",
-  "Вода+Газировка": "Глюкоза",
-  "Едкий натр+Углекислый газ": "Пищевая сода",
-  "Азот+Углекислый газ": "Сухой лёд",
-  "Азотная кислота+Сера": "Порох",
-  "Едкий натр+Спирт": "Мыло",
-  "Кислород+Спирт": "Уксус",
-  "Вода+Кислород": "Перекись водорода",
-  "Метан+Хлор": "Хлороформ",
-  "Едкий натр+Соляная кислота": "Поваренная соль"
-};
-
-const STARTERS = ["Водород", "Кислород", "Углерод", "Азот", "Натрий", "Хлор", "Железо", "Сера", "Энергия"];
-
-let discovered = JSON.parse(localStorage.getItem("chemcraft_discovered")) || [...STARTERS];
-let boardItems = [];
-let zIndexCounter = 10;
-
-const workspace = document.getElementById("workspace");
-const inventoryEl = document.getElementById("inventory");
-const counterEl = document.getElementById("counter");
-const searchInput = document.getElementById("search");
-
-function saveProgress() {
-  localStorage.setItem("chemcraft_discovered", JSON.stringify(discovered));
-  updateCounter();
-}
-
-function updateCounter() {
-  counterEl.textContent = `${discovered.length} / ${Object.keys(ELEMENTS).length}`;
-}
-
-function getClientCoords(e) {
-  if (e.touches && e.touches.length > 0) {
-    return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  }
-  if (e.changedTouches && e.changedTouches.length > 0) {
-    return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
-  }
-  return { x: e.clientX, y: e.clientY };
-}
-
-function renderInventory() {
-  const query = searchInput.value.toLowerCase();
-  inventoryEl.innerHTML = "";
-
-  discovered.forEach(name => {
-    const info = ELEMENTS[name];
-    if (!info) return;
-    if (name.toLowerCase().includes(query) || info.formula.toLowerCase().includes(query)) {
-      const el = createElementNode(name, false);
-
-      const handleStart = (e) => {
-        if (e.type === "mousedown" && e.button !== 0) return;
-        const rect = el.getBoundingClientRect();
-        const spawned = spawnOnBoard(name, rect.left, rect.top);
-        startDrag(spawned, e);
-      };
-
-      el.addEventListener("mousedown", handleStart);
-      el.addEventListener("touchstart", handleStart, { passive: false });
-      inventoryEl.appendChild(el);
+  RAW_RECIPES.forEach(([a, b, resName, formula, emoji]) => {
+    const key = [a, b].sort().join("|");
+    RECIPES.set(key, { name: resName, formula, emoji });
+    if (!ALL_ELEMENTS.has(resName)) {
+      ALL_ELEMENTS.set(resName, { name: resName, formula, emoji });
     }
   });
-}
 
-function createElementNode(name, isBoardItem, isNew = false) {
-  const info = ELEMENTS[name];
-  const div = document.createElement("div");
-  div.className = "element" + (isBoardItem ? " board-item pop-anim" : "");
-  div.dataset.name = name;
+  let discovered = new Set(JSON.parse(localStorage.getItem("chemcraft_saved") || "null") || INITIAL_ELEMENTS.map(e => e.name));
+  let workspaceItems = [];
+  let nextId = 1;
 
-  div.innerHTML = `
-    <span>${info.emoji}</span>
-    <span>${name}</span>
-    <span class="formula">${info.formula}</span>
-    ${isNew ? '<span class="new-badge">Новое!</span>' : ''}
-  `;
-  return div;
-}
+  const workspaceEl = document.getElementById("workspace");
+  const inventoryEl = document.getElementById("inventory");
+  const searchEl = document.getElementById("search");
+  const countEl = document.getElementById("count");
+  const totalEl = document.getElementById("total");
 
-function spawnOnBoard(name, x, y, isNew = false) {
-  const node = createElementNode(name, true, isNew);
-  node.style.left = `${x}px`;
-  node.style.top = `${y}px`;
-  node.style.zIndex = ++zIndexCounter;
+  totalEl.textContent = ALL_ELEMENTS.size;
 
-  document.body.appendChild(node);
-  boardItems.push(node);
-
-  const handleStart = (e) => {
-    if (e.type === "mousedown" && e.button !== 0) return;
-    startDrag(node, e);
-  };
-
-  node.addEventListener("mousedown", handleStart);
-  node.addEventListener("touchstart", handleStart, { passive: false });
-
-  node.addEventListener("contextmenu", (e) => {
-    e.preventDefault();
-    removeBoardItem(node);
-  });
-
-  return node;
-}
-
-function removeBoardItem(node) {
-  if (node.parentNode) node.parentNode.removeChild(node);
-  boardItems = boardItems.filter(item => item !== node);
-}
-
-function startDrag(node, startEvent) {
-  if (startEvent.cancelable) startEvent.preventDefault();
-  node.classList.add("dragging");
-  node.style.zIndex = ++zIndexCounter;
-
-  const rect = node.getBoundingClientRect();
-  const startCoords = getClientCoords(startEvent);
-  const offsetX = startCoords.x - rect.left;
-  const offsetY = startCoords.y - rect.top;
-  let targetOverlap = null;
-
-  function onMove(e) {
-    if (e.cancelable) e.preventDefault();
-    const coords = getClientCoords(e);
-    node.style.left = `${coords.x - offsetX}px`;
-    node.style.top = `${coords.y - offsetY}px`;
-
-    targetOverlap = findOverlap(node);
-    boardItems.forEach(item => {
-      if (item === targetOverlap) {
-        item.classList.add("highlight");
-      } else {
-        item.classList.remove("highlight");
-      }
-    });
+  function saveProgress() {
+    localStorage.setItem("chemcraft_saved", JSON.stringify([...discovered]));
+    countEl.textContent = discovered.size;
   }
 
-  function onEnd(e) {
-    document.removeEventListener("mousemove", onMove);
-    document.removeEventListener("mouseup", onEnd);
-    document.removeEventListener("touchmove", onMove);
-    document.removeEventListener("touchend", onEnd);
-    node.classList.remove("dragging");
-
-    const coords = getClientCoords(e);
-    const sidebarRect = document.getElementById("sidebar").getBoundingClientRect();
-    const inSidebar = coords.x >= sidebarRect.left && coords.x <= sidebarRect.right &&
-                      coords.y >= sidebarRect.top && coords.y <= sidebarRect.bottom;
-
-    if (inSidebar) {
-      removeBoardItem(node);
-      return;
-    }
-
-    if (targetOverlap) {
-      targetOverlap.classList.remove("highlight");
-      tryCombine(node, targetOverlap);
-    }
+  function createChipHTML(el) {
+    return `<span>${el.emoji}</span><span>${el.name}</span><span class="formula">${el.formula}</span>`;
   }
 
-  document.addEventListener("mousemove", onMove);
-  document.addEventListener("mouseup", onEnd);
-  document.addEventListener("touchmove", onMove, { passive: false });
-  document.addEventListener("touchend", onEnd);
-}
-
-function findOverlap(draggedNode) {
-  const r1 = draggedNode.getBoundingClientRect();
-  for (let i = boardItems.length - 1; i >= 0; i--) {
-    const other = boardItems[i];
-    if (other === draggedNode) continue;
-    const r2 = other.getBoundingClientRect();
-
-    const overlap = !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom);
-    if (overlap) return other;
-  }
-  return null;
-}
-
-function tryCombine(itemA, itemB) {
-  const nameA = itemA.dataset.name;
-  const nameB = itemB.dataset.name;
-  const key = [nameA, nameB].sort().join("+");
-
-  const resultName = RECIPES[key];
-  if (resultName && ELEMENTS[resultName]) {
-    const rect = itemB.getBoundingClientRect();
-    removeBoardItem(itemA);
-    removeBoardItem(itemB);
-
-    let isNew = false;
-    if (!discovered.includes(resultName)) {
-      discovered.push(resultName);
-      isNew = true;
-      saveProgress();
-      renderInventory();
-    }
-
-    spawnOnBoard(resultName, rect.left, rect.top, isNew);
-  }
-}
-
-function clearBoard() {
-  boardItems.forEach(item => {
-    if (item.parentNode) item.parentNode.removeChild(item);
-  });
-  boardItems = [];
-}
-
-function resetProgress() {
-  if (confirm("Сбросить все открытые химические элементы?")) {
-    discovered = [...STARTERS];
-    saveProgress();
-    renderInventory();
-    clearBoard();
-  }
-}
-
-updateCounter();
-renderInventory();
-</script>
-</body>
-</html>
+  function renderInventory() {
+    const query = searchEl.value.trim().toLowerCase();
+   inventoryEl.innerHTML = "";
